@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .quick-actions {
+            margin-bottom: 30px;
+        }
+
+        .quick-actions h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #ecf0f1;
+        }
+
+        .action-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .campus-info {
+            flex: 1;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+        }
+
+        .campus-info h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #ecf0f1;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e1e8ed;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .chat-header h2 {
+            color: #2c3e50;
+            font-size: 20px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            color: #27ae60;
+            font-size: 14px;
+        }
+
+        .status::before {
+            content: '●';
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px 30px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #2c3e50;
+            border: 1px solid #e1e8ed;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 8px;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            max-width: 70%;
+            border: 1px solid #e1e8ed;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .chat-input {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #e1e8ed;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .input-group {
+            flex: 1;
+            position: relative;
+        }
+
+        #messageInput {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        #messageInput:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 18px;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7f8c8d;
+        }
+
+        .welcome-message h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .suggestion {
+            padding: 8px 16px;
+            background: #ecf0f1;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .suggestion:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🎓 CampusAI</h1>
+                <p>Your Smart Campus Assistant</p>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <button class="action-btn" onclick="sendPredefinedMessage('What is the library schedule today?')">
+                    📚 Library Hours
+                </button>
+                <button class="action-btn" onclick="sendPredefinedMessage('Show me dining options on campus')">
+                    🍽️ Dining Options
+                </button>
+                <button class="action-btn" onclick="sendPredefinedMessage('Where is the registrar office?')">
+                    📍 Find Buildings
+                </button>
+                <button class="action-btn" onclick="sendPredefinedMessage('What events are happening today?')">
+                    📅 Campus Events
+                </button>
+                <button class="action-btn" onclick="sendPredefinedMessage('How do I register for courses?')">
+                    📝 Registration Help
+                </button>
+            </div>
+
+            <div class="campus-info">
+                <h3>Campus Info</h3>
+                <div class="info-item">
+                    <strong>Library:</strong><br>
+                    Mon-Fri: 8AM-10PM<br>
+                    Sat-Sun: 10AM-8PM
+                </div>
+                <div class="info-item">
+                    <strong>Registrar:</strong><br>
+                    Mon-Fri: 9AM-5PM<br>
+                    Building A, Room 101
+                </div>
+                <div class="info-item">
+                    <strong>Emergency:</strong><br>
+                    Campus Security: 911<br>
+                    Health Center: (555) 123-4567
+                </div>
+            </div>
+        </div>
+
+        <div class="main-chat">
+            <div class="chat-header">
+                <h2>Smart Campus Assistant</h2>
+                <div class="status">Online</div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <h3>Welcome to Campus Assistant! 👋</h3>
+                    <p>I'm here to help you with campus information, schedules, facilities, and more.</p>
+                    <div class="suggestions">
+                        <div class="suggestion" onclick="sendPredefinedMessage('What dining options are available?')">Dining Options</div>
+                        <div class="suggestion" onclick="sendPredefinedMessage('Library study rooms')">Study Rooms</div>
+                        <div class="suggestion" onclick="sendPredefinedMessage('Campus map')">Campus Map</div>
+                        <div class="suggestion" onclick="sendPredefinedMessage('Course registration')">Registration</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        placeholder="Ask me about campus facilities, schedules, dining, events..."
+                        autocomplete="off"
+                    >
+                </div>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    ➤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Campus knowledge base
+        const campusData = {
+            library: {
+                hours: {
+                    weekday: "8:00 AM - 10:00 PM",
+                    weekend: "10:00 AM - 8:00 PM"
+                },
+                services: ["Study rooms", "Computer lab", "Printing", "Research assistance", "Group study areas"],
+                location: "Central Campus, Building C",
+                contact: "(555) 123-BOOK"
+            },
+            dining: {
+                mainHall: {
+                    name: "Main Dining Hall",
+                    hours: "7:00 AM - 9:00 PM",
+                    location: "Student Union Building",
+                    menu: ["International cuisine", "Vegetarian options", "Pizza station", "Salad bar"]
+                },
+                cafe: {
+                    name: "Campus Café",
+                    hours: "6:30 AM - 6:00 PM",
+                    location: "Library Ground Floor",
+                    menu: ["Coffee", "Pastries", "Light meals", "Sandwiches"]
+                },
+                foodCourt: {
+                    name: "Food Court",
+                    hours: "11:00 AM - 8:00 PM",
+                    location: "Recreation Center",
+                    menu: ["Fast food", "Asian cuisine", "Mexican food", "Smoothies"]
+                }
+            },
+            buildings: {
+                "academic building": "Building A - Main academic classes and lecture halls",
+                "administration": "Building B - Registrar, Financial Aid, Student Services",
+                "library": "Building C - Central Library with study areas",
+                "student union": "Building D - Dining, Recreation, Student Organizations",
+                "science center": "Building E - Labs, Research facilities",
+                "recreation center": "Building F - Gym, Sports facilities, Food court"
+            },
+            registration: {
+                process: "1. Meet with advisor → 2. Plan schedule → 3. Register online → 4. Pay fees",
+                deadlines: "Early registration: March 15 & October 15",
+                office: "Building B, Room 201",
+                hours: "Monday-Friday 9:00 AM - 5:00 PM"
+            },
+            events: {
+                today: ["Study group - Library Room 301 at 3 PM", "Basketball game - Gym at 7 PM"],
+                weekly: ["Movie night - Fridays at 8 PM", "Farmers market - Thursdays 11 AM-2 PM"]
+            }
+        };
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const welcomeMessage = messagesContainer.querySelector('.welcome-message');
+            
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${content}
+                    <div class="message-time">${getCurrentTime()}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'block';
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function processQuery(query) {
+            query = query.toLowerCase();
+            
+            // Library queries
+            if (query.includes('library')) {
+                if (query.includes('hours') || query.includes('schedule') || query.includes('time')) {
+                    return `📚 <strong>Library Hours:</strong><br>
+                           Weekdays: ${campusData.library.hours.weekday}<br>
+                           Weekends: ${campusData.library.hours.weekend}<br><br>
+                           📍 Location: ${campusData.library.location}<br>
+                           📞 Contact: ${campusData.library.contact}`;
+                } else if (query.includes('study') || query.includes('room')) {
+                    return `📚 <strong>Library Services:</strong><br>
+                           • ${campusData.library.services.join('<br>• ')}<br><br>
+                           You can book study rooms online or at the front desk!`;
+                } else {
+                    return `📚 <strong>Library Information:</strong><br>
+                           📍 Location: ${campusData.library.location}<br>
+                           ⏰ Hours: Weekdays ${campusData.library.hours.weekday}, Weekends ${campusData.library.hours.weekend}<br>
+                           📞 Contact: ${campusData.library.contact}<br><br>
+                           Services available: ${campusData.library.services.join(', ')}`;
+                }
+            }
+            
+            // Dining queries
+            if (query.includes('dining') || query.includes('food') || query.includes('eat') || query.includes('restaurant') || query.includes('cafe')) {
+                let response = `🍽️ <strong>Campus Dining Options:</strong><br><br>`;
+                Object.values(campusData.dining).forEach(place => {
+                    response += `<strong>${place.name}</strong><br>`;
+                    response += `⏰ ${place.hours}<br>`;
+                    response += `📍 ${place.location}<br>`;
+                    response += `🍴 ${place.menu.join(', ')}<br><br>`;
+                });
+                return response;
+            }
+            
+            // Building/location queries
+            if (query.includes('where') || query.includes('building') || query.includes('location') || query.includes('find')) {
+                let response = `📍 <strong>Campus Buildings:</strong><br><br>`;
+                Object.entries(campusData.buildings).forEach(([key, value]) => {
+                    response += `<strong>${key.charAt(0).toUpperCase() + key.slice(1)}:</strong> ${value}<br><br>`;
+                });
+                return response;
+            }
+            
+            // Registration queries
+            if (query.includes('register') || query.includes('registration') || query.includes('enroll') || query.includes('course')) {
+                return `📝 <strong>Course Registration:</strong><br><br>
+                       <strong>Process:</strong><br>${campusData.registration.process}<br><br>
+                       <strong>Important Dates:</strong><br>${campusData.registration.deadlines}<br><br>
+                       📍 Office: ${campusData.registration.office}<br>
+                       ⏰ Hours: ${campusData.registration.hours}`;
+            }
+            
+            // Events queries
+            if (query.includes('event') || query.includes('activity') || query.includes('happening')) {
+                return `📅 <strong>Campus Events:</strong><br><br>
+                       <strong>Today:</strong><br>• ${campusData.events.today.join('<br>• ')}<br><br>
+                       <strong>Weekly Events:</strong><br>• ${campusData.events.weekly.join('<br>• ')}`;
+            }
+            
+            // Default responses for common greetings
+            if (query.includes('hello') || query.includes('hi') || query.includes('hey')) {
+                return `👋 Hello! I'm your Smart Campus Assistant. I can help you with:<br><br>
+                       • Library hours and services<br>
+                       • Dining options and locations<br>
+                       • Building locations and directions<br>
+                       • Course registration information<br>
+                       • Campus events and activities<br><br>
+                       What would you like to know?`;
+            }
+            
+            // Default response
+            return `🤔 I'm here to help with campus information! I can assist you with:<br><br>
+                   📚 Library services and hours<br>
+                   🍽️ Dining options and locations<br>
+                   📍 Building locations<br>
+                   📝 Course registration<br>
+                   📅 Campus events<br><br>
+                   Try asking me something like "Where is the library?" or "What dining options are available?"`;
+        }
+
+        async function getBotResponse(userMessage) {
+            showTypingIndicator();
+            
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
+            
+            hideTypingIndicator();
+            return processQuery(userMessage);
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Disable input
+            input.disabled = true;
+            sendBtn.disabled = true;
+            
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+            
+            // Get and add bot response
+            const botResponse = await getBotResponse(message);
+            addMessage(botResponse, false);
+            
+            // Re-enable input
+            input.disabled = false;
+            sendBtn.disabled = false;
+            input.focus();
+        }
+
+        function sendPredefinedMessage(message) {
+            document.getElementById('messageInput').value = message;
+            sendMessage();
+        }
+
+        // Event listeners
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Focus input on load
+        document.getElementById('messageInput').focus();
+    </script>
+</body>
+</html>
